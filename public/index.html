@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#9f1f2d">
+    <title>红色知识擂台</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">红</div>
+          <div>
+            <p class="eyebrow">中国共产党历史知识</p>
+            <h1>红色知识擂台</h1>
+          </div>
+        </div>
+
+        <nav class="primary-nav" aria-label="主要导航">
+          <button class="nav-button is-active" type="button" data-view="practice">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7Z"></path>
+            </svg>
+            练习
+          </button>
+          <button class="nav-button" type="button" data-view="library">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m16 6 4 14"></path>
+              <path d="M12 6v14"></path>
+              <path d="m8 8-4 12"></path>
+              <ellipse cx="12" cy="4" rx="10" ry="2"></ellipse>
+            </svg>
+            题库
+          </button>
+        </nav>
+
+        <div class="topbar-meta">
+          <span class="question-total"><strong id="topTotal">163</strong> 道题</span>
+          <div class="mode-switch practice-only" role="group" aria-label="出题顺序">
+            <button class="mode-button is-active" type="button" data-mode="sequence">顺序</button>
+            <button class="mode-button" type="button" data-mode="random">随机</button>
+          </div>
+          <button class="icon-button" id="resetButton" type="button" aria-label="清空练习记录" title="清空练习记录">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="practice-view" id="practiceView">
+          <div class="workspace">
+            <aside class="progress-panel" aria-label="练习进度">
+              <div class="progress-heading">
+                <div>
+                  <p class="section-kicker">答题进度</p>
+                  <h2><span id="answeredCount">0</span><small>/163</small></h2>
+                </div>
+                <div class="progress-ring" id="progressRing" style="--progress: 0deg">
+                  <span id="progressPercent">0%</span>
+                </div>
+              </div>
+
+              <label class="scope-field" for="scopeSelect">
+                <span>练习范围</span>
+                <select id="scopeSelect">
+                  <option value="all">全部题库</option>
+                  <option value="knowledge">知识问答</option>
+                  <option value="film">红色影视</option>
+                  <option value="song">红色歌曲</option>
+                  <option value="custom">我的自选题</option>
+                </select>
+              </label>
+
+              <div class="stat-row">
+                <div class="stat">
+                  <span class="stat-label">答对</span>
+                  <strong id="correctCount">0</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">待加强</span>
+                  <strong id="wrongCount">0</strong>
+                </div>
+              </div>
+
+              <div class="question-map-block">
+                <div class="map-heading">
+                  <span>题目导航</span>
+                  <span id="mapStatus">未作答</span>
+                </div>
+                <div class="question-map" id="questionMap" aria-label="题目导航"></div>
+              </div>
+
+              <button class="review-button" id="reviewButton" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+                </svg>
+                复习错题
+                <span id="reviewCount">0</span>
+              </button>
+            </aside>
+
+            <section class="quiz-panel" aria-live="polite">
+              <div id="quizView">
+                <div class="question-toolbar">
+                  <div class="question-position">
+                    <span class="question-index" id="questionIndex">01</span>
+                    <span class="position-divider"></span>
+                    <span id="questionState">待完成</span>
+                    <span class="question-category" id="questionCategory">知识问答</span>
+                  </div>
+                  <button class="text-button" id="skipButton" type="button">不会，查看答案</button>
+                </div>
+
+                <div class="question-stage">
+                  <p class="question-label">第 <span id="questionNumber">1</span> 题</p>
+                  <h2 class="question-text" id="questionText">正在加载题库...</h2>
+
+                  <form class="answer-form" id="answerForm">
+                    <label for="answerInput">你的答案</label>
+                    <div class="input-wrap">
+                      <textarea
+                        id="answerInput"
+                        name="answer"
+                        rows="3"
+                        maxlength="500"
+                        autocomplete="off"
+                        placeholder="在这里输入答案"
+                      ></textarea>
+                      <span class="input-count" id="inputCount">0 / 500</span>
+                    </div>
+                    <div class="form-actions">
+                      <button class="primary-button" id="submitButton" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m5 12 4 4L19 6"></path>
+                        </svg>
+                        核对答案
+                      </button>
+                      <button class="secondary-button" id="nextButton" type="button" hidden>
+                        下一题
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M5 12h14"></path>
+                          <path d="m13 6 6 6-6 6"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </form>
+
+                  <div class="feedback" id="feedback" hidden>
+                    <div class="feedback-icon" id="feedbackIcon" aria-hidden="true"></div>
+                    <div class="feedback-copy">
+                      <strong id="feedbackTitle"></strong>
+                      <p id="feedbackMessage"></p>
+                      <div class="answer-reveal">
+                        <span>正确答案</span>
+                        <p id="correctAnswer"></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="completion-view" id="completionView" hidden>
+                <div class="completion-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="m5 12 4 4L19 6"></path>
+                  </svg>
+                </div>
+                <p class="section-kicker" id="completionKicker">练习完成</p>
+                <h2 id="completionTitle">本轮答题已完成</h2>
+                <p class="completion-summary" id="completionSummary"></p>
+                <div class="completion-stats">
+                  <div>
+                    <span>答对</span>
+                    <strong id="completionCorrect">0</strong>
+                  </div>
+                  <div>
+                    <span>正确率</span>
+                    <strong id="completionRate">0%</strong>
+                  </div>
+                  <div>
+                    <span>待加强</span>
+                    <strong id="completionWrong">0</strong>
+                  </div>
+                </div>
+                <div class="completion-actions">
+                  <button class="primary-button" id="restartRoundButton" type="button">重新练习</button>
+                  <button class="secondary-button" id="reviewWrongButton" type="button">复习错题</button>
+                </div>
+              </div>
+
+              <div class="empty-view" id="emptyView" hidden>
+                <div class="empty-mark" aria-hidden="true">0</div>
+                <p class="section-kicker">当前题库为空</p>
+                <h2>还没有可练习的题目</h2>
+                <p>前往题库选择题目，组成自己的自测题单。</p>
+                <button class="primary-button" id="openLibraryFromEmpty" type="button">前往题库选题</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="library-view" id="libraryView" hidden>
+          <header class="library-header">
+            <div>
+              <p class="section-kicker">题库导航</p>
+              <h2>全部题库</h2>
+              <p>知识问答、红色影视与红色歌曲，共 <strong>163</strong> 道题。</p>
+            </div>
+            <label class="search-field" for="bankSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input id="bankSearch" type="search" placeholder="搜索题目或答案" autocomplete="off">
+            </label>
+          </header>
+
+          <div class="library-layout">
+            <aside class="bank-nav" aria-label="题库分类">
+              <p class="bank-nav-title">题库分类</p>
+              <button class="bank-filter is-active" type="button" data-filter="all">
+                <span>全部题目</span>
+                <strong id="bankCountAll">0</strong>
+              </button>
+              <button class="bank-filter" type="button" data-filter="knowledge">
+                <span>知识问答</span>
+                <strong id="bankCountKnowledge">0</strong>
+              </button>
+              <button class="bank-filter" type="button" data-filter="film">
+                <span>红色影视</span>
+                <strong id="bankCountFilm">0</strong>
+              </button>
+              <button class="bank-filter" type="button" data-filter="song">
+                <span>红色歌曲</span>
+                <strong id="bankCountSong">0</strong>
+              </button>
+
+              <div class="bank-nav-divider"></div>
+              <div class="wrong-summary">
+                <span>错题记录</span>
+                <strong id="libraryWrongCount">0</strong>
+              </div>
+              <button class="bank-action" id="selectWrongButton" type="button">选入全部错题</button>
+              <button class="bank-action" id="startWrongTestButton" type="button">错题自测</button>
+            </aside>
+
+            <section class="bank-browser">
+              <div class="bank-browser-bar">
+                <div>
+                  <h3 id="bankListTitle">全部题目</h3>
+                  <span id="bankListCount">0 道</span>
+                </div>
+                <div class="bank-browser-actions">
+                  <button class="text-button" id="selectVisibleButton" type="button">全选当前列表</button>
+                  <button class="text-button" id="clearSelectionButton" type="button">清空选择</button>
+                </div>
+              </div>
+              <div class="bank-list" id="bankList"></div>
+            </section>
+
+            <aside class="selection-panel">
+              <p class="section-kicker">我的自选题库</p>
+              <div class="selection-total">
+                <strong id="selectedCount">0</strong>
+                <span>道已选择</span>
+              </div>
+              <label class="custom-name-field" for="customName">
+                <span>题单名称</span>
+                <input id="customName" type="text" maxlength="24" value="我的自测题">
+              </label>
+              <div class="selection-breakdown" id="selectionBreakdown"></div>
+              <button class="primary-button selection-start" id="startCustomButton" type="button" disabled>
+                开始自测
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m13 6 6 6-6 6"></path>
+                </svg>
+              </button>
+              <button class="secondary-button selection-practice" id="practiceCustomButton" type="button">
+                继续练习已选题库
+              </button>
+              <p class="selection-note">勾选题目后，生成自己的自测题单。</p>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="confirm-dialog" id="resetDialog">
+      <form method="dialog">
+        <p class="section-kicker">清空记录</p>
+        <h2>清空全部练习记录？</h2>
+        <p>答对、错题和输入内容将被清除，自选题单会保留。</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel">取消</button>
+          <button class="danger-button" id="confirmResetButton" value="confirm">确认清空</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
