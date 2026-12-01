@@ -1012,6 +1012,10 @@ svg {
   display: none;
 }
 
+.is-appendix .practice-only {
+  display: none;
+}
+
 .scope-field {
   display: block;
   margin-top: 24px;
@@ -1466,7 +1470,7 @@ svg {
 
 .selection-breakdown {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   margin: 20px 0 24px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1513,6 +1517,125 @@ svg {
   color: #8a9391;
   font-size: 11px;
   line-height: 1.65;
+}
+
+.appendix-view {
+  min-height: calc(100vh - 126px);
+  overflow: hidden;
+  border: 1px solid rgba(220, 225, 223, 0.86);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.appendix-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 30px 32px 26px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, rgba(159, 31, 45, 0.035), transparent 36%),
+    #fff;
+}
+
+.appendix-header h2 {
+  margin: 7px 0 4px;
+  font-family: "STSong", "SimSun", serif;
+  font-size: 34px;
+}
+
+.appendix-header > div > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.appendix-total {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.appendix-total strong {
+  font-family: "Georgia", serif;
+  font-size: 44px;
+}
+
+.appendix-total span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.appendix-content {
+  padding: 30px 32px 52px;
+}
+
+.appendix-loading {
+  margin: 40px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.appendix-group + .appendix-group {
+  margin-top: 38px;
+}
+
+.appendix-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.appendix-group-heading h3 {
+  margin: 0;
+  font-family: "STSong", "SimSun", serif;
+  font-size: 23px;
+}
+
+.appendix-group-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.appendix-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 42px;
+}
+
+.appendix-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  padding: 19px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.appendix-number {
+  padding-top: 2px;
+  color: var(--red);
+  font-family: "Georgia", serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.appendix-item h4 {
+  margin: 0 0 6px;
+  font-family: "STSong", "SimSun", serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.appendix-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.72;
 }
 
 @media (max-width: 1120px) {
@@ -1591,11 +1714,38 @@ svg {
     min-height: 0;
   }
 
+  .appendix-view {
+    min-height: 0;
+  }
+
   .library-header {
     align-items: stretch;
     flex-direction: column;
     gap: 18px;
     padding: 24px 18px;
+  }
+
+  .appendix-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 18px;
+  }
+
+  .appendix-header h2 {
+    font-size: 29px;
+  }
+
+  .appendix-total strong {
+    font-size: 34px;
+  }
+
+  .appendix-content {
+    padding: 22px 18px 36px;
+  }
+
+  .appendix-list {
+    grid-template-columns: 1fr;
   }
 
   .library-header h2 {
@@ -1653,7 +1803,7 @@ svg {
 
   .bank-nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
     padding: 14px;
     border-right: 0;

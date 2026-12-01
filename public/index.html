@@ -34,10 +34,17 @@
             </svg>
             题库
           </button>
+          <button class="nav-button" type="button" data-view="appendix">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"></path>
+            </svg>
+            附录
+          </button>
         </nav>
 
         <div class="topbar-meta">
-          <span class="question-total"><strong id="topTotal">163</strong> 道题</span>
+          <span class="question-total"><strong id="topTotal">100</strong> 道题</span>
           <div class="mode-switch practice-only" role="group" aria-label="出题顺序">
             <button class="mode-button is-active" type="button" data-mode="sequence">顺序</button>
             <button class="mode-button" type="button" data-mode="random">随机</button>
@@ -58,7 +65,7 @@
               <div class="progress-heading">
                 <div>
                   <p class="section-kicker">答题进度</p>
-                  <h2><span id="answeredCount">0</span><small>/163</small></h2>
+                  <h2><span id="answeredCount">0</span><small>/100</small></h2>
                 </div>
                 <div class="progress-ring" id="progressRing" style="--progress: 0deg">
                   <span id="progressPercent">0%</span>
@@ -70,8 +77,6 @@
                 <select id="scopeSelect">
                   <option value="all">全部题库</option>
                   <option value="knowledge">知识问答</option>
-                  <option value="film">红色影视</option>
-                  <option value="song">红色歌曲</option>
                   <option value="custom">我的自选题</option>
                 </select>
               </label>
@@ -210,7 +215,7 @@
             <div>
               <p class="section-kicker">题库导航</p>
               <h2>全部题库</h2>
-              <p>知识问答、红色影视与红色歌曲，共 <strong>163</strong> 道题。</p>
+              <p>中国共产党历史知识问答，共 <strong>100</strong> 道题。</p>
             </div>
             <label class="search-field" for="bankSearch">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -231,14 +236,6 @@
               <button class="bank-filter" type="button" data-filter="knowledge">
                 <span>知识问答</span>
                 <strong id="bankCountKnowledge">0</strong>
-              </button>
-              <button class="bank-filter" type="button" data-filter="film">
-                <span>红色影视</span>
-                <strong id="bankCountFilm">0</strong>
-              </button>
-              <button class="bank-filter" type="button" data-filter="song">
-                <span>红色歌曲</span>
-                <strong id="bankCountSong">0</strong>
               </button>
 
               <div class="bank-nav-divider"></div>
@@ -287,6 +284,23 @@
               </button>
               <p class="selection-note">勾选题目后，生成自己的自测题单。</p>
             </aside>
+          </div>
+        </section>
+
+        <section class="appendix-view" id="appendixView" hidden>
+          <header class="appendix-header">
+            <div>
+              <p class="section-kicker">拓展资料</p>
+              <h2>红色影视剧和纪录片</h2>
+              <p>纪录片、电影与电视剧资料，仅供浏览参考，不参与答题计分。</p>
+            </div>
+            <div class="appendix-total">
+              <strong id="appendixTotal">0</strong>
+              <span>部作品</span>
+            </div>
+          </header>
+          <div class="appendix-content" id="appendixContent">
+            <p class="appendix-loading">正在加载附录...</p>
           </div>
         </section>
       </main>

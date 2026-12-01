@@ -1,9 +1,7 @@
-const STORAGE_KEY = "red-quiz-progress-v2";
+const STORAGE_KEY = "red-quiz-progress-v3";
 let total = 0;
 const CATEGORY_LABELS = {
   knowledge: "知识问答",
-  film: "红色影视",
-  song: "红色歌曲",
 };
 
 const elements = {
@@ -11,6 +9,7 @@ const elements = {
   navButtons: [...document.querySelectorAll(".nav-button")],
   practiceView: document.querySelector("#practiceView"),
   libraryView: document.querySelector("#libraryView"),
+  appendixView: document.querySelector("#appendixView"),
   topTotal: document.querySelector("#topTotal"),
   modeButtons: [...document.querySelectorAll(".mode-button")],
   resetButton: document.querySelector("#resetButton"),
@@ -58,8 +57,8 @@ const elements = {
   bankFilters: [...document.querySelectorAll(".bank-filter")],
   bankCountAll: document.querySelector("#bankCountAll"),
   bankCountKnowledge: document.querySelector("#bankCountKnowledge"),
-  bankCountFilm: document.querySelector("#bankCountFilm"),
-  bankCountSong: document.querySelector("#bankCountSong"),
+  appendixTotal: document.querySelector("#appendixTotal"),
+  appendixContent: document.querySelector("#appendixContent"),
   libraryWrongCount: document.querySelector("#libraryWrongCount"),
   selectWrongButton: document.querySelector("#selectWrongButton"),
   startWrongTestButton: document.querySelector("#startWrongTestButton"),
@@ -79,6 +78,7 @@ const elements = {
 const saved = readSavedState();
 const state = {
   questions: [],
+  appendix: {},
   byId: new Map(),
   categoryCounts: {},
   progress: saved.progress || {},
@@ -150,8 +150,13 @@ async function init() {
         counts[question.category] += 1;
         return counts;
       },
-      { knowledge: 0, film: 0, song: 0 },
+      { knowledge: 0 },
     );
+    const appendixResponse = await fetch("appendix.json");
+    if (!appendixResponse.ok) {
+      throw new Error("附录加载失败");
+    }
+    state.appendix = await appendixResponse.json();
     elements.topTotal.textContent = String(total);
     document.querySelectorAll(".progress-heading small").forEach((element) => {
       element.textContent = `/${total}`;
@@ -343,6 +348,7 @@ function wrongIds() {
 function renderAll() {
   renderPractice();
   renderLibrary();
+  renderAppendix();
   setView(state.view);
 }
 
@@ -392,8 +398,6 @@ function scopeLabel(scope) {
   const labels = {
     all: "全部题库",
     knowledge: "知识问答",
-    film: "红色影视",
-    song: "红色歌曲",
     custom: state.customName || "我的自选题",
   };
   return labels[scope] || "练习";
@@ -737,7 +741,9 @@ function setView(view) {
   state.view = view;
   elements.practiceView.hidden = view !== "practice";
   elements.libraryView.hidden = view !== "library";
+  elements.appendixView.hidden = view !== "appendix";
   elements.pageShell.classList.toggle("is-library", view === "library");
+  elements.pageShell.classList.toggle("is-appendix", view === "appendix");
   elements.navButtons.forEach((button) => {
     button.classList.toggle("is-active", button.dataset.view === view);
   });
@@ -748,12 +754,59 @@ function renderLibrary() {
   renderBankList();
 }
 
+function renderAppendix() {
+  const groups = Object.entries(state.appendix);
+  const totalWorks = groups.reduce((sum, [, items]) => sum + items.length, 0);
+  elements.appendixTotal.textContent = String(totalWorks);
+
+  if (!groups.length) {
+    elements.appendixContent.replaceChildren();
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  groups.forEach(([groupName, items]) => {
+    const section = document.createElement("section");
+    section.className = "appendix-group";
+
+    const header = document.createElement("div");
+    header.className = "appendix-group-heading";
+    const title = document.createElement("h3");
+    title.textContent = groupName;
+    const count = document.createElement("span");
+    count.textContent = `${items.length} 部`;
+    header.append(title, count);
+
+    const list = document.createElement("div");
+    list.className = "appendix-list";
+    items.forEach((item, index) => {
+      const article = document.createElement("article");
+      article.className = "appendix-item";
+      const number = document.createElement("span");
+      number.className = "appendix-number";
+      number.textContent = String(index + 1).padStart(2, "0");
+      const body = document.createElement("div");
+      const itemTitle = document.createElement("h4");
+      itemTitle.textContent = item.title;
+      const description = document.createElement("p");
+      description.textContent = item.description || "原题库未提供简介。";
+      body.append(itemTitle, description);
+      article.append(number, body);
+      list.append(article);
+    });
+
+    section.append(header, list);
+    fragment.append(section);
+  });
+  elements.appendixContent.replaceChildren(fragment);
+}
+
 function renderLibrarySummary() {
   const counts = getCounts();
   elements.bankCountAll.textContent = String(state.questions.length);
-  elements.bankCountKnowledge.textContent = String(state.categoryCounts.knowledge || 0);
-  elements.bankCountFilm.textContent = String(state.categoryCounts.film || 0);
-  elements.bankCountSong.textContent = String(state.categoryCounts.song || 0);
+  elements.bankCountKnowledge.textContent = String(
+    state.categoryCounts.knowledge || 0,
+  );
   elements.libraryWrongCount.textContent = String(counts.wrong);
   elements.selectWrongButton.disabled = counts.wrong === 0;
   elements.startWrongTestButton.disabled = counts.wrong === 0;
@@ -783,8 +836,6 @@ function renderBankList() {
   const filterLabels = {
     all: "全部题目",
     knowledge: "知识问答",
-    film: "红色影视",
-    song: "红色歌曲",
   };
   elements.bankListTitle.textContent = filterLabels[state.activeFilter];
   elements.bankListCount.textContent = `${questions.length} 道`;
@@ -874,14 +925,14 @@ function updateSelectionSummary() {
   elements.startCustomButton.disabled = ids.length === 0;
   elements.practiceCustomButton.disabled = state.customIds.length === 0;
 
-  const counts = { knowledge: 0, film: 0, song: 0 };
+  const counts = { knowledge: 0 };
   ids.forEach((id) => {
     const category = state.byId.get(id)?.category;
     if (category in counts) {
       counts[category] += 1;
     }
   });
-  const labels = { knowledge: "问答", film: "影视", song: "红歌" };
+  const labels = { knowledge: "知识问答" };
   const fragment = document.createDocumentFragment();
   Object.entries(counts).forEach(([category, count]) => {
     const row = document.createElement("div");
@@ -976,6 +1027,8 @@ elements.navButtons.forEach((button) => {
     setView(button.dataset.view);
     if (button.dataset.view === "library") {
       renderLibrary();
+    } else if (button.dataset.view === "appendix") {
+      renderAppendix();
     }
   });
 });
